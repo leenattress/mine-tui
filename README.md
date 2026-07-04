@@ -10,6 +10,50 @@ Install the following before working on this project:
 2. A terminal that supports modern TUI behavior (macOS Terminal, iTerm2, WezTerm, etc.)
 3. Git
 
+## Install From Release (One-Liners)
+
+These commands install from GitHub Releases and are ready to paste directly into a terminal.
+
+macOS:
+
+```bash
+curl -fsSL https://github.com/leenattress/gratuitous/releases/latest/download/install.sh | sh
+```
+
+Ubuntu/Debian:
+
+```bash
+curl -fsSL https://github.com/leenattress/gratuitous/releases/latest/download/install.sh | sh
+```
+
+Arch Linux:
+
+```bash
+curl -fsSL https://github.com/leenattress/gratuitous/releases/latest/download/install.sh | sh
+```
+
+Windows:
+
+```powershell
+powershell -c "irm https://github.com/leenattress/gratuitous/releases/latest/download/install.ps1 | iex"
+```
+
+Install a specific release version instead of latest:
+
+```bash
+curl -fsSL https://github.com/leenattress/gratuitous/releases/latest/download/install.sh | VERSION=v0.1.0 sh
+```
+
+```powershell
+powershell -c "$env:VERSION='v0.1.0'; irm https://github.com/leenattress/gratuitous/releases/latest/download/install.ps1 | iex"
+```
+
+Notes:
+
+- Linux installer auto-detects Arch/Manjaro and uses the Arch artifact; other Linux distros use the Ubuntu artifact.
+- By default, macOS/Linux installs to `~/.local/bin` and Windows installs to `%LOCALAPPDATA%\\Programs\\gratuitous`.
+- Release installers require a published tag release that includes `install.sh` and `install.ps1` assets.
+
 ## Install Rust
 
 On macOS/Linux:
