@@ -1,0 +1,118 @@
+name: CI and Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: Build and Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --verbose
+
+      - name: Test
+        run: cargo test --verbose
+
+      - name: Build release binary
+        if: startsWith(github.ref, 'refs/tags/')
+        run: cargo build --release --verbose
+
+      - name: Package release artifact (Unix)
+        if: startsWith(github.ref, 'refs/tags/') && matrix.os != 'windows-latest'
+        run: |
+          mkdir -p dist
+          tar -czf "dist/gratuitous-${{ matrix.os }}.tar.gz" -C target/release gratuitous
+
+      - name: Package release artifact (Windows)
+        if: startsWith(github.ref, 'refs/tags/') && matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Compress-Archive -Path target/release/gratuitous.exe -DestinationPath dist/gratuitous-windows-latest.zip -Force
+
+      - name: Upload release artifact
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: gratuitous-${{ matrix.os }}
+          path: dist/*
+
+  build-and-test-arch:
+    name: Build and Test (archlinux)
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+
+    steps:
+      - name: Install toolchain in Arch container
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm git base-devel rust
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build
+        run: cargo build --verbose
+
+      - name: Test
+        run: cargo test --verbose
+
+      - name: Build release binary
+        if: startsWith(github.ref, 'refs/tags/')
+        run: cargo build --release --verbose
+
+      - name: Package release artifact
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          mkdir -p dist
+          tar -czf dist/gratuitous-archlinux.tar.gz -C target/release gratuitous
+
+      - name: Upload release artifact
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: gratuitous-archlinux
+          path: dist/*
+
+  release:
+    name: Create GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs:
+      - build-and-test
+      - build-and-test-arch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-artifacts/**/*
