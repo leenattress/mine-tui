@@ -54,6 +54,24 @@ Notes:
 - By default, macOS/Linux installs to `~/.local/bin` and Windows installs to `%LOCALAPPDATA%\\Programs\\gratuitous`.
 - Release installers require a published tag release that includes `install.sh` and `install.ps1` assets.
 
+## Updating
+
+Yes, updating uses the exact same commands. Re-running the installer replaces the existing executable at the install path.
+
+macOS / Ubuntu / Arch update:
+
+```bash
+curl -fsSL https://github.com/leenattress/gratuitous/releases/latest/download/install.sh | sh
+```
+
+Windows update:
+
+```powershell
+powershell -c "irm https://github.com/leenattress/gratuitous/releases/latest/download/install.ps1 | iex"
+```
+
+If the app is currently running, close it first before updating.
+
 ## Install Rust
 
 On macOS/Linux:
